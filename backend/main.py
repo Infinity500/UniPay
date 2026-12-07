@@ -25,6 +25,12 @@ from backend.ocr import (
 )
 
 app = FastAPI(title="Unipay OCR API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://uni-pay-eight.vercel.app"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
