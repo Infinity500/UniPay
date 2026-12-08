@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -6,12 +5,16 @@ import Image from "next/image";
 
 type ScanResult = {
   fields: Record<string, unknown>;
+  raw_text: string;
+  processed_image: string | null;
 };
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, unknown> | null>(null);
+  const [rawText, setRawText] = useState("");
+  const [processedImage, setProcessedImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,6 +34,8 @@ export default function Home() {
     setFile(selected);
     setPreview(URL.createObjectURL(selected));
     setResults(null);
+    setRawText("");
+    setProcessedImage(null);
     setError("");
   }
 
@@ -40,6 +45,8 @@ export default function Home() {
     setLoading(true);
     setError("");
     setResults(null);
+    setRawText("");
+    setProcessedImage(null);
 
     try {
       const formData = new FormData();
@@ -61,6 +68,8 @@ export default function Home() {
 
       const data: ScanResult = await response.json();
       setResults(data.fields);
+      setRawText(data.raw_text);
+      setProcessedImage(data.processed_image);
     } catch (err) {
       setError(
         err instanceof Error
@@ -196,6 +205,40 @@ export default function Home() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {results && (
+          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#111827] p-6 sm:p-9">
+            <p className="text-sm font-semibold uppercase tracking-wider text-blue-400">
+              Behind the scenes
+            </p>
+            <h2 className="mb-6 mt-2 text-2xl font-bold">
+              How Unipay read your card
+            </h2>
+
+            {processedImage && (
+              <div className="mb-6">
+                <h3 className="mb-2 text-sm text-gray-400">
+                  Preprocessed image (grayscale + denoise)
+                </h3>
+                <Image
+                  src={processedImage}
+                  alt="Preprocessed card"
+                  width={600}
+                  height={400}
+                  unoptimized
+                  className="max-h-64 w-full rounded-lg border border-white/10 object-contain"
+                />
+              </div>
+            )}
+
+            <div>
+              <h3 className="mb-2 text-sm text-gray-400">Raw OCR text</h3>
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-black/40 p-4 text-xs text-gray-300">
+                {rawText || "(no text detected)"}
+              </pre>
+            </div>
           </div>
         )}
 

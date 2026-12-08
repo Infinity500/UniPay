@@ -11,6 +11,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
 import cv2  #ORC utilized for image->text conversion.
+import base64
 
 #NOTE: This is a local file, to install, use installer from Tesseract OCR found on Github
 #SOURCE: https://github.com/UB-Mannheim/tesseract/wiki
@@ -88,4 +89,14 @@ async def scan_gift_card(file: UploadFile = File(...)):
         fields["pin"] = "[REDACTED]"
 
     # Return extracted information.
-    return {"fields": fields}
+    ok, buf = cv2.imencode(".jpg", processed, [cv2.IMWRITE_JPEG_QUALITY, 80])
+    processed_b64 = (
+        "data:image/jpeg;base64," + base64.b64encode(buf).decode("utf-8")
+        if ok else None
+    )
+
+    return {
+        "fields": fields,
+        "raw_text": raw_text,
+        "processed_image": processed_b64,
+    }
