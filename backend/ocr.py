@@ -34,7 +34,7 @@ def run_ocr(images):
                     lines.append(clean)
     return "\n".join(lines)
 
-#This function takes all the inputs from the OCR, and 
+#This function takes all the inputs from the OCR, and takes out values with key words from it
 def extract_fields(text):
     fields = {}
 
@@ -96,3 +96,5 @@ def luhn_val(number):
 # This is important for commercial products.
 def mask(value, keep = 4):
     return "*" * max(len(value) - keep, 0) + value[-keep:]
+
+#AI was minimally used and cited within this document.

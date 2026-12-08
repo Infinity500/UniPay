@@ -13,10 +13,7 @@ import numpy as np
 import cv2  #ORC utilized for image->text conversion.
 import base64
 
-#NOTE: This is a local file, to install, use installer from Tesseract OCR found on Github
-#SOURCE: https://github.com/UB-Mannheim/tesseract/wiki
-
-
+# Make OCR as a module, imported from there
 from backend.ocr import (
     preprocess,
     run_ocr,
@@ -25,6 +22,7 @@ from backend.ocr import (
     mask
 )
 
+#Utilized documentation by FASTAPI with additional logic help from artificial intelligence.
 app = FastAPI(title="Unipay OCR API")
 app.add_middleware(
     CORSMiddleware,
@@ -33,7 +31,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
+# Learned by previous experience in web development methods
 @app.get("/")
 def home():
     return {"message": "Unipay OCR API is running!"}
@@ -42,14 +40,12 @@ def home():
 @app.post("/scan")
 async def scan_gift_card(file: UploadFile = File(...)):
 
-    # Check uploaded file type.
-    if not file.content_type or not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"): #Prevents runtime error
         raise HTTPException(
             status_code=400,
             detail="Please upload an image."
         )
 
-    # Read uploaded image without saving it.
     contents = await file.read(8 * 1024 * 1024 + 1)
 
     if len(contents) > 8 * 1024 * 1024:
@@ -68,16 +64,9 @@ async def scan_gift_card(file: UploadFile = File(...)):
             detail="Could not process uploaded image."
         )
 
-    # IMAGE PREPROCESSING
     processed = preprocess(img)
-
-    # OCR
     raw_text = run_ocr([processed])
-
-    # FIELD EXTRACTION
     fields = extract_fields(raw_text)
-
-    # VALIDATION AND MASKING
     if "card_number" in fields:
         fields["card_number_luhn_val"] = luhn_val(
             fields["card_number"]
@@ -87,8 +76,6 @@ async def scan_gift_card(file: UploadFile = File(...)):
 
     if "pin" in fields:
         fields["pin"] = "[REDACTED]"
-
-    # Return extracted information.
     ok, buf = cv2.imencode(".jpg", processed, [cv2.IMWRITE_JPEG_QUALITY, 80])
     processed_b64 = (
         "data:image/jpeg;base64," + base64.b64encode(buf).decode("utf-8")
@@ -100,3 +87,5 @@ async def scan_gift_card(file: UploadFile = File(...)):
         "raw_text": raw_text,
         "processed_image": processed_b64,
     }
+
+#Lightly utilized AI for main programming. Most of it was used to understand encoding with base 64 and implementing such and algorithm
